@@ -1,0 +1,72 @@
+# Experiment No 7
+# Build and Evaluate a Simple ANN using TensorFlow/Keras
+
+# Step 1: Import libraries
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.utils import to_categorical
+
+# Step 2: Load dataset
+iris = load_iris()
+X = iris.data      # Features
+y = iris.target    # Labels
+
+# Convert labels to one-hot encoding
+y = to_categorical(y, 3)
+
+# Step 3: Split dataset (80% train, 20% test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 4: Data preprocessing (Standardization)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Step 5: Define ANN model
+model = Sequential()
+
+# Input + Hidden Layer
+model.add(Dense(10, input_dim=4, activation='relu'))
+
+# Additional Hidden Layer
+model.add(Dense(8, activation='relu'))
+
+# Output Layer (3 classes → softmax)
+model.add(Dense(3, activation='softmax'))
+
+# Step 6: Compile model
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# Step 7: Train model
+history = model.fit(
+    X_train, y_train,
+    epochs=50,
+    batch_size=16,
+    validation_data=(X_test, y_test),
+    verbose=1
+)
+
+# Step 8: Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test, verbose=0)
+
+print("\nModel Performance:")
+print(f"Testing Accuracy: {accuracy * 100:.2f}%")
+print(f"Testing Loss: {loss:.4f}")
+
+# Optional: Training performance
+train_loss = history.history['loss'][-1]
+train_acc = history.history['accuracy'][-1]
+
+print(f"Training Accuracy: {train_acc * 100:.2f}%")
+print(f"Training Loss: {train_loss:.4f}")
